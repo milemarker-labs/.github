@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Profile pictures</title>
+<!-- One picture per load: ?piece=hero|coach|expeditions|process|contact|avatar &time=day|night &shape=wide|tall -->
+<style>
+  @font-face {
+    font-family: Anek;
+    src: url(/website/node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-standard-normal.woff2);
+    font-weight: 100 800;
+    font-stretch: 75% 125%;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; }
+  body { font-family: Anek; -webkit-font-smoothing: antialiased; }
+  [data-piece] { display: none; position: relative; overflow: hidden; width: 900px; border-radius: 20px; background: var(--bg); color: var(--fg); }
+  .tall [data-piece] { width: 480px; }
+  img { position: absolute; display: block; }
+  h1 { font-size: 66px; line-height: 1; font-weight: 800; font-stretch: 125%; letter-spacing: -0.03em; }
+  h2 { font-size: 64px; line-height: 1; font-weight: 780; font-stretch: 125%; letter-spacing: -0.03em; }
+  p { font-size: 29px; line-height: 1.22; font-weight: 520; color: var(--soft); text-wrap: balance; }
+  .words { position: absolute; z-index: 2; left: 44px; top: 42px; }
+  .words p { margin-top: 10px; }
+  .tall .words { left: 32px; top: 34px; }
+  .tall h1 { font-size: 46px; }
+  .tall h2 { font-size: 54px; }
+  .tall p { font-size: 30px; }
+
+  /* Colours are the ones in the website's docs/design.md and globals.css. */
+  #hero { --bg: #2c50e6; --fg: #fff; height: 500px; }
+  .night #hero { --bg: #0c1233; }
+  #coach { --bg: #0f4b5a; --fg: #fff; --soft: #cfe2e8; height: 430px; }
+  .night #coach { --bg: #0a1d25; --fg: #e9f2f4; --soft: #afc4cb; }
+  #expeditions { --bg: #1b4733; --fg: #f3f1e6; --soft: #cfdccb; height: 390px; }
+  .wide #expeditions h2 { font-size: 60px; }
+  .night #expeditions { --bg: #12261d; --soft: #b6c4b8; }
+  #process { --bg: #eef1fa; --fg: #141d47; height: 250px; }
+  .night #process { --bg: #111941; --fg: #eef1ff; }
+  #contact { --bg: #f6b4d0; --fg: #1c1140; --soft: #452a5c; height: 320px; }
+  .night #contact { --bg: #e79abd; }
+
+  .mark { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; font-size: 27px; font-weight: 740; font-stretch: 122%; letter-spacing: -0.015em; }
+  .mark svg { width: 60px; }
+  .mark span { translate: 0 3px; }
+  .tall .mark { margin-bottom: 18px; font-size: 24px; }
+  .tall .mark svg { width: 50px; }
+
+  #hero .wide-only { width: 960px; left: -32px; bottom: -74px; }
+  .tall #hero { height: 640px; }
+  #hero .tall-only { width: 490px; left: -5px; bottom: -70px; }
+  .night #hero::before { content: ''; position: absolute; width: 560px; aspect-ratio: 1; right: -120px; top: -40px; background: radial-gradient(closest-side, #ffd9a038, transparent); }
+  .tall .wide-only, .wide .tall-only { display: none; }
+
+  #road { position: absolute; width: 960px; aspect-ratio: 2600 / 960; left: -26px; bottom: -34px; }
+  #road img { width: 100%; }
+  #runner { position: absolute; width: 9%; aspect-ratio: 186 / 225; left: 47%; top: 43%; background-size: 1200% 100%; background-position-x: calc(100% * 6 / 11); }
+  .tall #coach { height: 450px; }
+  .tall #road { width: 820px; left: auto; right: -20px; bottom: -14px; }
+  .tall #runner { left: 60%; top: 34%; width: 10%; }
+
+  #expeditions .words { width: 470px; top: 116px; }
+  #model { width: 450px; right: 10px; top: 10px; }
+  .night #model, .night #steps img { filter: brightness(0.86); }
+  .tall #expeditions { height: 590px; }
+  .tall #expeditions .words { width: auto; right: 24px; top: 34px; }
+  .tall #model { width: 470px; right: 2px; top: 196px; }
+
+  #steps { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 22px 0; text-align: center; }
+  #steps img { position: static; width: 100%; }
+  #steps b { display: block; margin-top: -8px; font-size: 25px; font-weight: 720; font-stretch: 116%; letter-spacing: -0.01em; }
+  .tall #process { height: 490px; }
+  .tall #steps { grid-template-columns: 1fr 1fr; padding: 16px 16px 0; row-gap: 8px; }
+  .tall #steps b { font-size: 28px; }
+
+  #contact .words { top: 96px; }
+  #contact p span { white-space: nowrap; }
+  #chair { width: 330px; right: 34px; top: -18px; }
+  .tall #contact { height: 500px; }
+  .tall #contact .words { top: 34px; }
+  .tall #chair { width: 350px; right: 50px; top: 146px; }
+
+  #avatar { --bg: #2c50e6; width: 500px !important; height: 500px; border-radius: 0; color: #fff; }
+  #avatar svg { position: absolute; width: 350px; left: 75px; top: 158px; }
+</style>
+<body>
+  <svg hidden>
+    <symbol id="peaks" viewBox="0 0 432 212">
+      <path d="M0 208 122 52Q147 24 172 52L230 124 194 168 152 114 79 208Z" />
+      <path fill-opacity="0.6" d="M156 208 268 62Q293 36 318 62L430 208H366L292 120 226 208Z" />
+      <path d="M373 4Q377 28 400 32 377 36 373 60 369 36 346 32 369 28 373 4Z" />
+    </symbol>
+  </svg>
+
+  <section data-piece id="hero">
+    <div class="words">
+      <div class="mark"><svg viewBox="0 0 432 212" fill="currentColor"><use href="#peaks" /></svg><span>Milemarker Labs</span></div>
+      <h1>An open lab for<br />curious software</h1>
+    </div>
+    <img class="wide-only" data-src="clay/bench-wide" data-night="-night" />
+    <img class="tall-only" data-src="clay/bench-tall" data-night="-night" />
+  </section>
+
+  <section data-piece id="coach">
+    <div class="words"><h2>Coach</h2><p>How far your training has come</p></div>
+    <div id="road"><img data-src="coach/road" data-night="-night" /><div id="runner"></div></div>
+  </section>
+
+  <section data-piece id="expeditions">
+    <div class="words"><h2>Expeditions</h2><p>Which mountain next, and for how much</p></div>
+    <img id="model" data-src="expeditions/rupin-pass" />
+  </section>
+
+  <section data-piece id="process">
+    <div id="steps">
+      <div><img data-src="clay/spark" /><b>Spark</b></div>
+      <div><img data-src="clay/prototype" /><b>Prototype</b></div>
+      <div><img data-src="clay/field-test" /><b>Field test</b></div>
+      <div><img data-src="clay/ship" /><b>Ship</b></div>
+    </div>
+  </section>
+
+  <section data-piece id="contact">
+    <div class="words"><h2>Pull up a chair</h2><p><span>Bring an idea.</span> <span>No pitch deck required.</span></p></div>
+    <img id="chair" data-src="clay/chair" />
+  </section>
+
+  <section data-piece id="avatar"><svg viewBox="0 0 432 212" fill="currentColor"><use href="#peaks" /></svg></section>
+
+  <script>
+    const query = new URLSearchParams(location.search)
+    const night = query.get('time') === 'night'
+    document.body.className = `${query.get('shape') ?? 'wide'} ${night ? 'night' : 'day'}`
+    const piece = document.getElementById(query.get('piece') ?? 'hero')
+    piece.style.display = 'block'
+    const asset = (name) => `/website/src/assets/${name}.webp`
+    for (const img of piece.querySelectorAll('img')) img.src = asset(img.dataset.src + (night ? (img.dataset.night ?? '') : ''))
+    const runner = piece.querySelector('#runner')
+    if (runner) runner.style.backgroundImage = `url(${asset(night ? 'coach/runner-night' : 'coach/runner')})`
+  </script>
+</body>
+</html>
